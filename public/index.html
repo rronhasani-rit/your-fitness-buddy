@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f1b">
+  <meta name="description" content="Plan your training, estimate your nutrition needs, and track your progress with Your Fitness Buddy.">
+  <title>Your Fitness Buddy</title>
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#home"><img src="/brand.svg" width="38" height="38" alt=""><span>YOUR FITNESS <strong>BUDDY</strong></span></a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="#home" aria-current="page">Home</a>
+        <a href="#coach">AI Coach</a>
+        <a href="#calculator">Fitness Calculator</a>
+        <a href="#workouts">Workouts</a>
+        <a href="#nutrition">Nutrition</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="account-nav"><a href="#profile">Profile</a><a class="btn btn-secondary" href="#dashboard">Dashboard</a></div>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#home"><img src="/brand.svg" width="32" height="32" alt=""><span>YOUR FITNESS <strong>BUDDY</strong></span></a>
+      <nav aria-label="Footer"><a href="#about">About</a><a href="#profile">Privacy &amp; profile</a><a href="#coach">AI Coach</a></nav>
+    </div>
+  </footer>
+  <template id="home-template">
+    <div class="home">
+      <section class="hero">
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="signal"></span> PERSONAL FITNESS &amp; NUTRITION</p>
+            <h1>Your body.<br>Your goals.<br><em>Your AI fitness partner.</em></h1>
+            <p class="hero-description">Plan your training, understand your nutrition, and see how far you’ve come. Get science-backed guidance for the goals that matter to you.</p>
+            <div class="actions hero-actions">
+              <a class="btn btn-primary" href="#calculator">Start Your Fitness Journey <span aria-hidden="true">→</span></a>
+              <a class="btn btn-secondary" href="#coach">Talk to Your AI Coach</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="shell home-section" aria-labelledby="tools-heading">
+        <header class="section-header">
+          <p class="eyebrow">YOUR FITNESS TOOLKIT</p>
+          <h2 id="tools-heading">Build a routine you can stick with.</h2>
+        </header>
+        <div class="feature-grid">
+          <a href="#workouts" class="feature-card">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14M3 8v8m18-8v8M7 12h10M3 12h4m10 0h4"/></svg></span>
+            <h3>Personalized training</h3>
+            <p>Find a workout that fits your experience, equipment and schedule.</p>
+            <span class="feature-link">Explore workouts <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="#nutrition" class="feature-card">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0Zm4 8h10M8 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></svg></span>
+            <h3>Nutrition targets</h3>
+            <p>Estimate your calorie and macro needs and find meal ideas to match.</p>
+            <span class="feature-link">Explore nutrition <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="#dashboard" class="feature-card">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 2 5-6m-4 0h4v4"/></svg></span>
+            <h3>Progress tracking</h3>
+            <p>Log your weight, nutrition and workouts to spot trends over time.</p>
+            <span class="feature-link">Open dashboard <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+      <section class="shell community-section" aria-labelledby="community-heading">
+        <div class="community-card">
+          <div><p class="eyebrow">COMMUNITY PREVIEW</p><h2 id="community-heading">Small wins add up.</h2></div>
+          <figure><blockquote>“Seeing my workouts and nutrition together helped me keep a more consistent routine.”</blockquote><figcaption>Illustrative feedback · Fictional example</figcaption></figure>
+        </div>
+      </section>
+    </div>
+  </template>
+  <template id="about-template">
+    <div class="page">
+      <header class="page-heading">
+        <p class="eyebrow">ABOUT</p>
+        <h1>Your Fitness Buddy</h1>
+        <p>A fitness companion for adults who want practical guidance on training, nutrition, and building consistent habits.</p>
+      </header>
+      <div class="grid grid-2">
+        <section class="panel"><h2>How estimates work</h2><p>The calculator estimates resting energy use with the Mifflin–St Jeor equation, then applies an activity multiplier. Use the result as a starting point and revisit it as your routine or goals change.</p><a href="#calculator">Open the calculator →</a></section>
+        <section class="panel"><h2>How the AI Coach works</h2><p>The coach uses an OpenAI model to respond to your questions. Recommendations can be incomplete and should be verified before you act on them. For injuries, symptoms, or individual medical needs, consult a qualified professional.</p><a href="#coach">Open AI Coach →</a></section>
+        <section class="panel"><h2>Your privacy controls</h2><p>Review storage choices and manage your saved data from your profile. Questions sent to the AI Coach are processed by the configured model provider.</p><a href="#profile">Manage your profile →</a></section>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
