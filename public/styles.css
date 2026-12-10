@@ -57,7 +57,7 @@ h3 { font-size: 1.23rem; }
 .signal { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); margin-right: .4rem; vertical-align: .1em; }
 
 .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--line); background: #091323; }
-.hero::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, #091322 1%, #091322ea 28%, #09132255 58%, #0a142524 100%), linear-gradient(0deg, #0913228c, transparent 24%), url("/hero.jpg") center top / cover no-repeat; }
+.hero::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, #091322 1%, #091322ea 28%, #09132255 58%, #0a142524 100%), linear-gradient(0deg, #0913228c, transparent 24%), url("/hero-man-gym.png") center top / cover no-repeat; }
 .hero-inner { min-height: clamp(470px, 44vw, 660px); display: flex; align-items: center; padding-block: 3.4rem; }
 .hero-copy { width: min(615px, 100%); }
 .hero h1 { font-size: clamp(3rem, 6vw, 5.3rem); font-weight: 800; line-height: 1; letter-spacing: -.055em; margin-top: 1rem; }
@@ -142,7 +142,7 @@ progress { width: 100%; accent-color: #5481ff; }
   .main-nav a, .account-nav > a:not(.btn) { display: inline-flex; align-items: center; min-height: 36px; }
 }
 @media (max-width: 720px) {
-  .hero::before { background: linear-gradient(90deg, #091322ee, #09132299 75%, #09132255), url("/hero.jpg") 65% center / cover no-repeat; }
+  .hero::before { background: linear-gradient(90deg, #091322ee, #09132299 75%, #09132255), url("/hero-man-gym.png") 65% center / cover no-repeat; }
   .hero-inner { min-height: min(550px, 95svh); padding-block: 3.4rem; }
   .hero h1 { font-size: clamp(2.75rem, 9.5vw, 5rem); }
   .feature-grid, .grid-3, .coach-layout { grid-template-columns: 1fr; }
