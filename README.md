@@ -4,7 +4,7 @@ Your Fitness Buddy is a fitness planning app with an OpenAI coach, calorie and m
 
 ## Open the private preview
 
-Visit (http://127.0.0.1:4174/) on the computer running the app. If the preview has stopped, run the following from this folder with Node.js 24 or newer.
+Visit (http://127.0.0.1:4173/) on the computer running the app. If the preview has stopped, run the following from this folder with Node.js 24 or newer.
 
 ```powershell
 npm.cmd start
