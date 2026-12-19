@@ -1,48 +1,58 @@
-﻿# Your Fitness Buddy
+# Your Fitness Buddy service
 
-Your Fitness Buddy is a fitness planning app with an OpenAI coach, calorie and macro estimates, workout programming, nutrition tools, and a private progress dashboard. The app uses browser-native JavaScript, a Node HTTP server, and SQLite. It has no package installation or build step.
+The fitness API now runs on Python 3.10+ with FastAPI and SQLAlchemy, backed by MySQL 8.0.16+. The database keeps account profiles, daily progress, saved conversations, and chat messages in separate related tables. Password hashes use Argon2id; old Node/SQLite scrypt hashes are accepted during sign-in and upgraded after successful authentication.
 
-## Open the private preview
+## Set up a local MySQL database
 
-Visit (http://127.0.0.1:4173/) on the computer running the app. If the preview has stopped, run the following from this folder with Node.js 24 or newer.
+Create an empty MySQL database, a restricted runtime user, and a separate migration user. The runtime account needs only data access; the migration account needs schema permissions. For example, run the equivalent of the following in a MySQL administrative session, replacing the example passwords:
 
-```powershell
-npm.cmd start
+```sql
+CREATE DATABASE fitness_buddy CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'fitness_app'@'localhost' IDENTIFIED BY 'use-a-long-random-password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON fitness_buddy.* TO 'fitness_app'@'localhost';
+CREATE USER 'fitness_migrator'@'localhost' IDENTIFIED BY 'another-long-random-password';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON fitness_buddy.* TO 'fitness_migrator'@'localhost';
 ```
 
-The preview binds to loopback. You can use the browser's responsive device mode to test mobile layouts without making the app reachable from another device.
-
-## Enable AI coaching
-
-Copy `.env.example` to `.env`. Set `OPENAI_API_KEY` to an API key from an OpenAI project with billing and model access. Restart the app and sign in before sending a message. `OPENAI_MODEL` defaults to `gpt-4.1-mini` and can be changed to a model your project can use with the Responses API. Keep the key in the server environment or a secret manager.
-
-Chat sends the current message and recent conversation turns to OpenAI. Sharing the saved fitness profile requires a separate opt-in. Saving the conversation stores it in the user's account. Otherwise it lasts for the current page session. The API requests `store: false`; provider retention depends on the project's OpenAI data controls.
-
-## Test the major features
-
-| Feature | Check |
-| --- | --- |
-| Home and navigation | Follow the two hero actions. Open each destination from the navigation and check that the links wrap on mobile and that the keyboard skip link focuses the main content. |
-| Calculator | Use age 30, male equation, 180 cm, 80 kg, moderate activity, and maintenance. Expect approximately 1,780 BMR, 2,759 maintenance calories, 144 g protein, 373 g carbohydrates, 77 g fat, and 39 g fiber at the default macro settings. Change the goal and protein preference and recalculate. |
-| Workouts | Compare beginner and advanced strength plans. Switch equipment and confirm that exercise selections update. Choose Push / Pull / Legs with two available days and follow the multiweek rotation. |
-| Nutrition | Calculate a target first, then confirm it appears in the nutrition dashboard. Select the plant-based food filter and add a daily intake entry from the dashboard. |
-| Account and profile | Create an account with a 12-character or longer password, save a consenting profile, sign out, and sign back in. A second test account should have its own empty profile and logs. |
-| Progress | Enter weight, calorie, protein and workout totals for two dates. Change the weigh-in display range. Reopen the app to confirm persistence, edit one date, and delete a row. |
-| AI coach | Configure a key, sign in, and send a question. Try a follow-up to check context. Save that thread and reload. Start an unsaved thread and verify it disappears after reload. With the key unset, confirm the UI shows the setup state. |
-| Privacy | Delete the profile, logs and conversations separately. Delete a disposable account and verify its old credentials no longer work. |
-
-The independent test suite can be run with Node. The full suite uses an installed Chromium browser and a temporary database. The API-only mode skips browser checks.
+Copy `.env.example` to `.env`, set `DATABASE_URL` to the runtime connection string, and keep the file private. Set `MIGRATION_DATABASE_URL` to the migration connection string when applying schema changes. Install dependencies and apply the versioned schema:
 
 ```powershell
-node tests/check.mjs --api-only
-node tests/check.mjs
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+alembic upgrade head
+python run.py
 ```
 
-## Production deployment
+The server listens on `http://127.0.0.1:4173` by default. `GET /api/account` can be used as a readiness check. The application does not create or change the database schema at startup; run Alembic migrations as a deliberate deployment step. MySQL check constraints enforce valid profile ranges, daily limits, and message roles in addition to API validation.
 
-1. Deploy the Node app to a VM or container with Node.js 24 or newer. Run one instance for this SQLite implementation. Keep the database and its WAL files on a private persistent volume and configure encrypted backups and a restore test.
-2. Store `OPENAI_API_KEY` securely. Set `NODE_ENV=production`, `APP_ORIGIN` to the exact public HTTPS origin, and `DATABASE_PATH` to the private volume. Configure the application port and bind address for the hosting environment. Run `node server.mjs`.
-3. Terminate TLS at your reverse proxy, preserve the original Host header, and keep the Node port reachable only from the proxy. Use `GET /api/account` with the configured Host as a readiness check. Route both page assets and API requests to the same origin.
-4. Verify account isolation, live AI responses, recovery from database backups, and privacy disclosures in staging before opening access. Add a verified email and password recovery workflow before a broad public rollout. For multiple app instances, move account persistence and rate limiting to shared infrastructure.
+## Move existing SQLite fitness accounts
 
-The browser preview does not require a database account or credentials beyond the optional OpenAI key. Any email used for account creation is used as a login identifier. This build does not send email, verify addresses or support password recovery.
+Back up the SQLite database first. Point `DATABASE_URL` at the target MySQL database and run:
+
+```powershell
+python migrate_sqlite.py data/fitness.sqlite
+```
+
+The importer is restartable and skips accounts already copied. It copies profiles, progress, saved conversations, consent timestamps, and password hashes. It does not copy sessions, so users sign in again. After their first successful login, legacy scrypt password hashes are replaced with Argon2id. The importer never deletes or modifies the SQLite source. Take a MySQL backup before rerunning after any manual target-side changes.
+
+## Configuration and operations
+
+- `DATABASE_URL` is required and must use the `mysql+pymysql://` driver. Use a managed secret in deployment instead of committing `.env`.
+- `DB_POOL_SIZE` and `DB_MAX_OVERFLOW` control SQLAlchemy connection pooling. The engine checks stale connections and bounds connection wait time.
+- `OPENAI_API_KEY` enables optional AI coaching. Requests use the Responses API with `store: false`; provider retention still follows the OpenAI project's data controls.
+- For production, set `NODE_ENV=production` and `APP_ORIGIN` to the exact HTTPS origin. Put the app behind a TLS reverse proxy and keep its port private.
+- The current rate limiter is process-local, so run one Python worker per instance. Move limits to shared storage before horizontal scaling.
+- Use encrypted MySQL backups and test restores. Account and session rows are linked with cascading foreign keys; deleting an account removes its private profile, progress, sessions, and saved conversations.
+
+## Frontend
+
+The home page loads the existing Your Fitness Buddy interface and its calculator, workout planner, nutrition, progress, profile, and AI coach views. The Python API preserves the `/api/...` contract used by the browser client.
+
+## API compatibility
+
+The service preserves the existing account, registration, login, logout, account deletion, profile, progress, conversation, and coach routes. Protected data remains account-scoped. Profile, progress, and conversation writes retain consent checks and optimistic concurrency through `ETag` / `If-Match`. API responses use `Cache-Control: no-store`; browser requests are restricted to the configured app origin.
+
+## Legacy Node implementation
+
+`server.mjs`, `api-validation.mjs`, and `coach.mjs` remain for historical reference and the old API-only checks. `npm start` launches the Python/MySQL service. Do not use the legacy Node server as the production entry point after migration.
